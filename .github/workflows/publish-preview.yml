@@ -31,5 +31,6 @@ jobs:
           curl -fsSL --retry 4 --retry-delay 2 "$site" -o "$RUNNER_TEMP/site.html"
           grep -q '<title>Разблокирован' "$RUNNER_TEMP/site.html"
           echo "Published: $site" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Public Game OS URL::$site"
           printf '%s' "$CLAIM_PUBLIC_KEY" | base64 -d > "$RUNNER_TEMP/claim-public.pem"
-          jq -jer '.publishes | to_entries[0].value.claimUrl' .herenow/state.json | openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/claim-public.pem" -pkeyopt rsa_padding_mode:oaep | base64 -w0 | awk '{print "Encrypted claim: " $0}'
+          jq -jer '.publishes | to_entries[0].value.claimUrl' .herenow/state.json | openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/claim-public.pem" -pkeyopt rsa_padding_mode:oaep | base64 -w0 | awk '{print "::notice title=Encrypted claim::" $0}'

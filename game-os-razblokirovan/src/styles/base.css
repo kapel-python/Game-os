@@ -1,0 +1,114 @@
+/* ═══════════ Шрифт ═══════════ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ═══════════ Сброс ═══════════ */
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #06070b; overscroll-behavior: none; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; text-align: inherit; }
+input, textarea, [contenteditable] { font: inherit; color: inherit; user-select: text; -webkit-user-select: text; outline: none; border: 0; background: none; }
+svg.ic { display: block; flex: none; }
+.ic.fill { fill: currentColor; }
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+/* ═══════════ Сцена и корпус телефона ═══════════ */
+#stage {
+  position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 20% 20%, rgba(94, 92, 230, .35), transparent 60%),
+    radial-gradient(50% 45% at 85% 80%, rgba(255, 55, 95, .26), transparent 60%),
+    radial-gradient(40% 40% at 70% 15%, rgba(10, 132, 255, .22), transparent 60%),
+    #07080d;
+}
+#stage-hint { position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; font: 500 12px/1 'Inter Variable', system-ui; color: rgba(255, 255, 255, .32); letter-spacing: .02em; pointer-events: none; }
+#device {
+  position: relative; padding: 13px; border-radius: 68px; transform-origin: center center;
+  background: linear-gradient(140deg, #4b4c52 0%, #17181b 30%, #0c0d0f 60%, #3b3c41 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .18) inset, 0 0 0 5px #0b0b0d inset, 0 50px 120px -10px rgba(0, 0, 0, .75), 0 18px 40px rgba(0, 0, 0, .5);
+}
+#device::before { content: ''; position: absolute; inset: 6px; border-radius: 62px; background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07) inset; }
+#screen {
+  position: relative; width: var(--sw, 393px); height: var(--sh, 852px); border-radius: 55px; overflow: hidden; background: #000;
+  isolation: isolate; color: #fff; font-size: 17px; letter-spacing: -.011em; line-height: 1.25;
+  --safe-top: 54px; --safe-bottom: 34px;
+}
+.hw { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #2a2b2f, #55565c 60%, #2a2b2f); border: 0; }
+.hw-silent { left: -3px; top: 150px; height: 30px; }
+.hw-volup { left: -3px; top: 215px; height: 58px; }
+.hw-voldown { left: -3px; top: 285px; height: 58px; }
+.hw-power { right: -3px; top: 240px; height: 92px; cursor: pointer; transition: transform .1s; }
+.hw-power:active { transform: translateX(-1.5px); }
+body.mobile #device { padding: 0; border-radius: 0; box-shadow: none; background: #000; }
+body.mobile #device::before, body.mobile .hw, body.mobile #stage-hint { display: none; }
+body.mobile #screen { border-radius: 0; }
+
+/* ═══════════ Тема ═══════════ */
+#screen {
+  --bg: #f2f2f7; --bg2: #ffffff; --fg: #000; --fg2: rgba(60, 60, 67, .62); --fg3: rgba(60, 60, 67, .3);
+  --sep: rgba(60, 60, 67, .16); --card: #fff; --fill: rgba(120, 120, 128, .13); --accent: #007aff; --red: #ff3b30; --green: #34c759;
+  --bar: rgba(247, 247, 250, .74); --glass-ui: rgba(255, 255, 255, .62); --glass-ui-edge: rgba(255, 255, 255, .85);
+}
+#screen[data-theme='dark'] {
+  --bg: #000; --bg2: #1c1c1e; --fg: #fff; --fg2: rgba(235, 235, 245, .62); --fg3: rgba(235, 235, 245, .3);
+  --sep: rgba(84, 84, 88, .5); --card: #1c1c1e; --fill: rgba(120, 120, 128, .3); --accent: #0a84ff;
+  --bar: rgba(22, 22, 24, .72); --glass-ui: rgba(44, 44, 48, .58); --glass-ui-edge: rgba(255, 255, 255, .35);
+}
+
+/* ═══════════ ЖИДКОЕ СТЕКЛО (с GPU-оптимизацией для мобильных экранов) ═══════════ */
+.glass, .glass-ui { position: relative; }
+.glass {
+  background: linear-gradient(140deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .14));
+  -webkit-backdrop-filter: blur(var(--gb, 20px)) saturate(175%);
+  backdrop-filter: blur(var(--gb, 20px)) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .52),
+    inset 0 0 0 .5px rgba(255, 255, 255, .22),
+    0 10px 28px rgba(0, 0, 0, .18);
+}
+.glass-ui {
+  background: var(--glass-ui);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  box-shadow: inset 0 1px 0 var(--glass-ui-edge), inset 0 0 0 .5px rgba(255, 255, 255, .25), 0 8px 24px rgba(0, 0, 0, .12);
+}
+/* На мобильных браузерах отключаем тяжёлые mask-composite и уменьшаем радиус blur для стабильных 60/120 FPS */
+body.mobile .glass {
+  -webkit-backdrop-filter: blur(13px) saturate(155%);
+  backdrop-filter: blur(13px) saturate(155%);
+}
+body.mobile .glass-ui {
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+.glass > *, .glass-ui > * { position: relative; z-index: 3; }
+#screen.lowpower .glass, #screen.lowpower .glass-ui { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(34, 36, 46, .82); }
+#screen.lowpower[data-theme='light'] .glass-ui { background: rgba(250, 250, 252, .94); }
+
+.press { transition: transform .28s var(--sp-bouncy, ease), opacity .18s; }
+.press.is-pressed { transform: scale(.95); transition-duration: .06s; }
+
+@keyframes fadein { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+@keyframes shimmer { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(14%, 10%) scale(1.25); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .wp-blobs i { animation: none !important; } }

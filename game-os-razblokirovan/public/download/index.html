@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Исходный код — Разблокирован</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0e1120; color: #f5f6ff }
+    body { margin: 0; padding: 32px 20px 64px; }
+    main { max-width: 760px; margin: auto; }
+    a { color: #b9b9ff; } h1 { font-size: clamp(32px, 6vw, 48px); margin-bottom: 12px; }
+    p, li { line-height: 1.6; color: #c5c9da; } .card { background: #1a1e31; border: 1px solid #343a56; border-radius: 18px; padding: 24px; margin-top: 24px; }
+    .button { display: inline-block; background: #7675f8; color: white; border-radius: 12px; padding: 14px 20px; text-decoration: none; font-weight: 700; }
+    .button[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+    code, pre { font-family: ui-monospace, monospace; overflow-wrap: anywhere; } pre { overflow-x: auto; background: #101321; padding: 16px; border-radius: 10px; }
+    details { margin-top: 16px; } #files { max-height: 320px; overflow: auto; font-size: 13px; } #status { color: #ffcf96; }
+  </style>
+</head>
+<body><main>
+  <a href="/">← Вернуться в игру</a>
+  <h1>Исходный код проекта</h1>
+  <p>Архив собирается автоматически из исходников этой сборки. В него входят приложения, ресурсы, конфигурация, сама страница загрузки и скрипт сборки архива.</p>
+  <section class="card">
+    <a id="download" class="button" href="/files/game-os-source.zip" download="game-os-source.zip" aria-disabled="true">Скачать исходники · ZIP</a>
+    <p id="status" role="status">Проверяем наличие архива…</p>
+    <p>Файлов: <b id="count">—</b> · Размер: <b id="size">—</b><br>SHA-256: <code id="hash">—</code></p>
+    <details><summary>Состав архива</summary><ul id="files"></ul></details>
+  </section>
+  <section class="card">
+    <h2>Запуск проекта</h2>
+    <p>Нужен Node.js версии 20.19+ или 22.12+. После распаковки:</p>
+    <pre>cd game-os
+npm ci
+npm run dev</pre>
+    <p>Для публикации используйте <code>npm run build</code> и загрузите всю папку <code>dist/</code>, включая <code>files/</code>. Архив автоматически пересобирается перед каждой сборкой. В режиме разработки он формируется по запросу.</p>
+    <p>Архив соответствует опубликованной сборке, а не неопубликованным изменениям. Из него исключены зависимости, результаты сборки, Git, локальные <code>.env</code>, <code>.npmrc</code> и файлы закрытых ключей. Доступность страницы зависит от хостинга; статический сайт не запускает сервер Vite.</p>
+  </section>
+</main>
+<script>
+(async () => {
+  const status = document.getElementById('status');
+  try {
+    const response = await fetch('/files/manifest.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('manifest');
+    const m = await response.json();
+    if (!Array.isArray(m.files) || !m.sha256) throw new Error('invalid manifest');
+    // Check that the archive exists before advertising a working download.
+    const check = await fetch('/files/game-os-source.zip', { method: 'HEAD', cache: 'no-store' });
+    if (!check.ok || (check.headers.get('content-type') || '').includes('text/html')) throw new Error('archive');
+    document.getElementById('count').textContent = m.fileCount;
+    document.getElementById('size').textContent = (m.srcSize / 1024).toFixed(1) + ' КБ';
+    document.getElementById('hash').textContent = m.sha256;
+    const list = document.getElementById('files');
+    m.files.forEach(name => { const li = document.createElement('li'); li.textContent = name; list.append(li); });
+    document.getElementById('download').removeAttribute('aria-disabled');
+    status.textContent = 'Архив доступен.';
+  } catch (error) {
+    status.textContent = 'Архив недоступен. Проверьте, что сайт опубликован вместе с папкой files/.';
+  }
+})();
+</script></body></html>
